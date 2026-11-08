@@ -4512,7 +4512,7 @@ const MONSTER1_HASTA = new Date('2026-10-14T23:59:59-06:00').getTime();
 const JUEGOS_MONSTER = {
   monster2: { nombre: 'Monster Crazy 2.0', archivo: 'monster2.html?v=1' },
   monster: { nombre: 'Monster Crazy', archivo: 'monster.html?v=2' },
-  ceniza: { nombre: 'Ciudad Ceniza', archivo: 'ceniza.html?v=1' },
+  ceniza: { nombre: 'Ciudad Ceniza', archivo: 'ceniza3d.html?v=1' },
   eclipse: { nombre: 'Eclipse 3D', archivo: 'eclipse.html?v=1' },
 };
 const monster1Disponible = () => Date.now() < MONSTER1_HASTA;
@@ -4566,7 +4566,13 @@ const MONSTER = (() => {
     if (d.type === 'monsterListo') {
       const caras = est.jugadores.map(x => ({ nombre: x.nombre, color: colorDe(x.nombre), foto: fotos[x.id] || null }));
       const mio = (est.practicas || []).find(p => p.id === est.yo.id && p.juego === j);
-      enviar({ type: 'monsterCaras', caras, record: mio?.mejor || 0 });
+      // tu monito con su ropa (lo usa Ciudad Ceniza 3D para que el personaje seas tú)
+      const yo = porId(est.yo.id) || est.yo, e = yo.estilo || {};
+      const rv = Object.fromEntries(ropaVars(yo, e).split(';').filter(Boolean).map(x => x.split(':')).map(([k, v]) => [k.replace('--', ''), v]));
+      const miMonito = { nombre: yo.nombre, color: yo.color || colorDe(yo.nombre), foto: fotos[yo.id] || null, emoji: yo.emoji || '',
+        camisa: rv.camisa, pantalon: rv.pantalon, zapato: rv.zapato, piel: rv.piel, arcoiris: e.color === 'arcoiris',
+        sombrero: e.sombrero || '', lentes: e.lentes || '', mano: e.mano || '', mascota: e.mascota || '', efecto: e.efecto || '', falda: e.prenda === FALDA };
+      enviar({ type: 'monsterCaras', caras, record: mio?.mejor || 0, yo: miMonito });
     } else if (d.type === 'monsterProgreso') {
       if (modoPrueba) ultimoProgreso = Math.max(ultimoProgreso, Math.round(d.puntuacion || 0));
       else guardarPendiente(j, d.puntuacion);
